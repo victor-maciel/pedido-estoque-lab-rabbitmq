@@ -1,0 +1,19 @@
+# Compilados e pacotes
+*.class
+*.log
+*.jar
+*.war
+*.zip
+target/
+HELP.md
+
+# Segredos e IDE
+.env
+*.env
+.idea/
+*.iml
+.vscode/
+
+# Crash logs da JVM
+hs_err_pid*
+replay_pid*
