@@ -1,0 +1,1 @@
+# pedido-estoque-lab-rabbitmq
