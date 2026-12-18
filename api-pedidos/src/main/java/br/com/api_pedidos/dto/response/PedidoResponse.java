@@ -9,7 +9,8 @@ public record PedidoResponse(
         String produto,
         Integer quantidade,
         String status,
-        LocalDateTime dataCriacao
+        LocalDateTime dataCriacao,
+        String motivo
 
 ) {
 }

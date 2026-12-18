@@ -40,4 +40,8 @@ public class Pedido {
 
     @Column(name = "data_criacao")
     private LocalDateTime dataCriacao;
+
+    /** Motivo da rejeição, informado pelo Estoque (nulo se não rejeitado). */
+    @Column(name = "motivo")
+    private String motivo;
 }

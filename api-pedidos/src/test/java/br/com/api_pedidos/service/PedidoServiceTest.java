@@ -69,6 +69,7 @@ class PedidoServiceTest {
         pedidoService.processarResultado(new PedidoProcessado(5L, "APROVADO", null));
 
         assertThat(pedido.getStatus()).isEqualTo(StatusPedido.APROVADO);
+        assertThat(pedido.getMotivo()).isNull();
         verify(pedidoRepository).save(pedido);
     }
 
@@ -82,6 +83,8 @@ class PedidoServiceTest {
                 new PedidoProcessado(5L, "REJEITADO", "Estoque insuficiente"));
 
         assertThat(pedido.getStatus()).isEqualTo(StatusPedido.REJEITADO);
+        // O motivo enviado pelo Estoque fica guardado no pedido.
+        assertThat(pedido.getMotivo()).isEqualTo("Estoque insuficiente");
         verify(pedidoRepository).save(pedido);
     }
 

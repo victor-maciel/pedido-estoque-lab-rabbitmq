@@ -107,8 +107,8 @@ Pré-requisito: as duas APIs no ar e `Mouse` com saldo. Na UI, em **Queues and S
 | # | Ação | Resultado esperado |
 |---|---|---|
 | 1 | Pedido de `Mouse`, quantidade 2 | `APROVADO`; saldo diminui 2 |
-| 2 | Pedido de `Mouse`, quantidade 999 | `REJEITADO`; saldo igual |
-| 3 | Pedido de produto inexistente | `REJEITADO`; saldo igual |
+| 2 | Pedido de `Mouse`, quantidade 999 | `REJEITADO` com `motivo` "Estoque insuficiente para o produto: Mouse"; saldo igual |
+| 3 | Pedido de produto inexistente | `REJEITADO` com `motivo` "Produto não encontrado no estoque: ..."; saldo igual |
 | 4 | Republicar `PedidoCriado` de pedido já aprovado (routing key `pedido.criado`) | log `já processado`; saldo igual |
 | 5 | Texto que não é JSON em `pedido.criado` | `estoque.pedido-criado.dlq` +1, sem retry |
 | 6 | `PedidoCriado` com `"quantidade": null` | 3 tentativas e `estoque.pedido-criado.dlq` +1 |

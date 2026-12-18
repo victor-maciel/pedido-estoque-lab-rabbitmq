@@ -161,11 +161,11 @@ public class PedidoService {
                     "Status inválido no evento: " + evento.status());
         }
 
-        // 5. Atualiza o pedido.
+        // 5. Atualiza o pedido e guarda o motivo (preenchido na rejeição).
         pedido.setStatus(novoStatus);
+        pedido.setMotivo(evento.motivo());
         pedidoRepository.save(pedido);
 
-        // O motivo ainda não tem coluna no banco, então fica no log.
         log.info("Pedido {} atualizado para {}. Motivo: {}",
                 pedido.getId(), novoStatus, evento.motivo());
     }

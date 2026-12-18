@@ -18,6 +18,7 @@ public interface PedidoMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "dataCriacao", ignore = true)
+    @Mapping(target = "motivo", ignore = true)
     Pedido toEntity(PedidoRequest request);
 
     /**
