@@ -1,0 +1,467 @@
+{
+  "info": {
+    "name": "pedido-estoque-lab-rabbitmq",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "estoque",
+      "value": "http://localhost:8084"
+    },
+    {
+      "key": "pedidos",
+      "value": "http://localhost:8083"
+    },
+    {
+      "key": "rabbit",
+      "value": "http://192.168.1.150:15672"
+    },
+    {
+      "key": "rabbit_user",
+      "value": "admin"
+    },
+    {
+      "key": "rabbit_pass",
+      "value": "admin123"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Estoque (CRUD)",
+      "item": [
+        {
+          "name": "Criar produto (Mouse, 10)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{estoque}}/estoques"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"produto\": \"Mouse\",\n  \"quantidade\": 10\n}"
+            }
+          }
+        },
+        {
+          "name": "Listar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{estoque}}/estoques"
+            }
+          }
+        },
+        {
+          "name": "Buscar por id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{estoque}}/estoques/1"
+            }
+          }
+        },
+        {
+          "name": "Atualizar",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{estoque}}/estoques/1"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"produto\": \"Mouse\",\n  \"quantidade\": 50\n}"
+            }
+          }
+        },
+        {
+          "name": "Excluir",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{estoque}}/estoques/1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Pedidos (CRUD + fluxo)",
+      "item": [
+        {
+          "name": "Criar pedido com saldo -> APROVADO",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{pedidos}}/pedidos"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente\": \"Victor\",\n  \"produto\": \"Mouse\",\n  \"quantidade\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "Criar pedido sem saldo -> REJEITADO",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{pedidos}}/pedidos"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente\": \"Victor\",\n  \"produto\": \"Mouse\",\n  \"quantidade\": 999\n}"
+            }
+          }
+        },
+        {
+          "name": "Criar pedido de produto inexistente -> REJEITADO",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{pedidos}}/pedidos"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente\": \"Victor\",\n  \"produto\": \"Fantasma\",\n  \"quantidade\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Listar (veja o status mudar)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{pedidos}}/pedidos"
+            }
+          }
+        },
+        {
+          "name": "Buscar por id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{pedidos}}/pedidos/1"
+            }
+          }
+        },
+        {
+          "name": "Atualizar",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{pedidos}}/pedidos/1"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente\": \"Victor\",\n  \"produto\": \"Mouse\",\n  \"quantidade\": 3\n}"
+            }
+          }
+        },
+        {
+          "name": "Excluir",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{pedidos}}/pedidos/1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Falhas via RabbitMQ (publicar na exchange)",
+      "item": [
+        {
+          "name": "JSON inválido em pedido.criado -> direto para a DLQ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{rabbit}}/api/exchanges/%2F/pedido.events/publish"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"properties\": {\n    \"content_type\": \"application/json\"\n  },\n  \"routing_key\": \"pedido.criado\",\n  \"payload\": \"isto nao e json\",\n  \"payload_encoding\": \"string\"\n}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{rabbit_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{rabbit_pass}}"
+                }
+              ]
+            },
+            "description": "Esperado: estoque.pedido-criado.dlq +1, sem retry."
+          }
+        },
+        {
+          "name": "quantidade null -> 3 tentativas e DLQ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{rabbit}}/api/exchanges/%2F/pedido.events/publish"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"properties\": {\n    \"content_type\": \"application/json\"\n  },\n  \"routing_key\": \"pedido.criado\",\n  \"payload\": \"{\\\"pedidoId\\\":50,\\\"cliente\\\":\\\"V\\\",\\\"produto\\\":\\\"Mouse\\\",\\\"quantidade\\\":null}\",\n  \"payload_encoding\": \"string\"\n}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{rabbit_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{rabbit_pass}}"
+                }
+              ]
+            },
+            "description": "Esperado: 3 tentativas (2 s) e depois estoque.pedido-criado.dlq +1."
+          }
+        },
+        {
+          "name": "Duplicado: PedidoCriado de pedido já aprovado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{rabbit}}/api/exchanges/%2F/pedido.events/publish"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"properties\": {\n    \"content_type\": \"application/json\"\n  },\n  \"routing_key\": \"pedido.criado\",\n  \"payload\": \"{\\\"pedidoId\\\":1,\\\"cliente\\\":\\\"Victor\\\",\\\"produto\\\":\\\"Mouse\\\",\\\"quantidade\\\":2}\",\n  \"payload_encoding\": \"string\"\n}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{rabbit_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{rabbit_pass}}"
+                }
+              ]
+            },
+            "description": "Esperado: log 'já processado' no Estoque e saldo igual."
+          }
+        },
+        {
+          "name": "Resultado para pedido inexistente -> DLQ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{rabbit}}/api/exchanges/%2F/pedido.events/publish"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"properties\": {\n    \"content_type\": \"application/json\"\n  },\n  \"routing_key\": \"pedido.processado\",\n  \"payload\": \"{\\\"pedidoId\\\":9999,\\\"status\\\":\\\"APROVADO\\\",\\\"motivo\\\":null}\",\n  \"payload_encoding\": \"string\"\n}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{rabbit_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{rabbit_pass}}"
+                }
+              ]
+            },
+            "description": "Esperado: pedidos.pedido-processado.dlq +1, sem retry."
+          }
+        },
+        {
+          "name": "Routing key sem fila (mandatory)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{rabbit}}/api/exchanges/%2F/pedido.events/publish"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"properties\": {\n    \"content_type\": \"application/json\"\n  },\n  \"routing_key\": \"pedido.nada\",\n  \"payload\": \"{}\",\n  \"payload_encoding\": \"string\"\n}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{rabbit_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{rabbit_pass}}"
+                }
+              ]
+            },
+            "description": "Esperado: routed=false (nenhuma fila ligada)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Inspecionar filas (API de gerenciamento)",
+      "item": [
+        {
+          "name": "Listar filas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{rabbit}}/api/queues"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{rabbit_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{rabbit_pass}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Espiar a DLQ do Estoque (sem consumir)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{rabbit}}/api/queues/%2F/estoque.pedido-criado.dlq/get"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"count\":5,\"ackmode\":\"ack_requeue_true\",\"encoding\":\"auto\"}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{rabbit_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{rabbit_pass}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Limpar a DLQ do Estoque",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{rabbit}}/api/queues/%2F/estoque.pedido-criado.dlq/contents"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{rabbit_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{rabbit_pass}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

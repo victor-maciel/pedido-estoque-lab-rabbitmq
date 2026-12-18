@@ -112,3 +112,4 @@ Os bancos são criados à mão no Postgres existente (mesmo usuário), sem tocar
 - Portas 8083/8084 e bancos `*_rabbit` para rodar lado a lado com o lab Kafka.
 - Copiar a base (entidades, DTOs, mappers, migrations, exceções) do projeto Kafka em vez de reescrever do zero; trocar apenas a mensageria.
 - Estrutura de pastas de código: `config/` (topologia, listener, retry), `producer/`, `consumer/`, `outbox/`.
+- **Ajuste durante a implementação (ack):** o plano previa `acknowledge-mode=manual` com `basicAck`. No teste real, com `manual` o container não rejeita a mensagem quando o retry se esgota e ela fica presa como *unacked* em vez de ir para a DLQ. Passou-se para `acknowledge-mode=auto`: o container dá o ack só depois que o método do listener retorna (depois de processar e publicar) e rejeita sem requeue em caso de falha. A garantia é a mesma; o listener não recebe mais `Channel`.
